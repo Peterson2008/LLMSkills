@@ -5,7 +5,7 @@ description: 把用户当天完成的工作整理并写入 Joplin 的「工作�
 
 # Work Journal
 
-把用户当天做的工作整理成简洁条目，更新 Joplin 中固定的 `工作日志` 笔记。
+把用户当天做的工作整理成简洁条目，通过相邻 `joplin-notes` 的统一工具更新已有的 `工作日志` 笔记。MacBook 自动经 SSH 调用 Mac mini。
 
 ## 日志规则
 
@@ -39,27 +39,24 @@ description: 把用户当天完成的工作整理并写入 Joplin 的「工作�
 2. 按项目或主题拆分条目，改写为动作开头的标题和简短 bullet。
 3. 如果关键信息不清楚或写入意图不明确，先展示草稿并询问；不要猜测。
 4. 如果用户明确要求更新工作日志，可以直接写入。希望在写入前核对时，先执行 `--dry-run`。
-5. 使用 `joplin-notes` 的通用 Joplin API 能力；本 skill 只保留工作日志格式和日期编号逻辑。
+5. 读取并遵循 [Joplin 共用规则](../joplin-notes/SKILL.md)；本 skill 只保留工作日志格式和日期编号逻辑。
 6. 从 stdin 将 Markdown 传给 `scripts/prepend_worklog.py`，避免把长文本放进 shell 参数：
 
    ```bash
    printf '%s\n' \
      '### 改进 algorithm-report skill' \
      '- 收敛标题和数据缺失规则' \
-     | python3 scripts/prepend_worklog.py update
+     | python3 scripts/prepend_worklog.py update --operation-id "本次操作唯一编号"
    ```
 
-7. 完成后报告日期、条目数和脚本返回的 Joplin 内部链接。
+7. 成功后报告日期、条目数和返回 ID 对应的 `[:/note_id]` 链接。`server_synced` 不代表 MacBook 已收到。
 
 运行命令时，以本 `SKILL.md` 所在目录为基准解析脚本路径，不要依赖 `~/.claude` 或其他平台专用目录。
 
-## 安全与失败处理
+## Joplin 访问边界
 
-- 不把 Joplin token 写入 Markdown、日志、命令示例或 skill 文件。
-- token 按顺序从 `--token`、`JOPLIN_TOKEN`、Joplin 桌面设置文件读取。
-- 写入前由脚本读取笔记最新正文并生成完整新正文，避免用陈旧备份覆盖线上笔记。
-- 连接失败时，保留整理好的 Markdown，提醒用户打开 Joplin 并启用 Web Clipper。
-- 标题匹配不到或出现多条同名笔记时，不猜测目标；使用 `--note-id` 明确指定。
-- 不直接修改 Joplin SQLite 数据库。
-
-通用 Joplin 启用方式、环境变量和故障排查见 `../joplin-notes/references/joplin-setup.md`。
+- 仅更新标题精确等于 `工作日志` 的已有、未删除、非冲突笔记；不能改变 `--title`。同名时使用 `--note-id`，指定 ID 仍校验标题。
+- 找不到或在回收站时停止，不能新建、恢复、重命名或移动。不要把已删除的旧工作日志自动变成当前日志。
+- 同步、版本校验、写后回读、串行锁和重试规则全部由共用工具执行，不再单独使用 CLI `cat`／`edit` 或 Web Clipper。
+- 每次写入提供唯一 `--operation-id`。如果结果不明或同步失败，保留编号和操作记录；不要换编号重新追加。部分成功后重跑会拒绝改变过的请求，应先核对原操作记录。
+- `--dry-run` 同样会同步和校验目标，只预览正文，不写入。正文不进命令行参数。

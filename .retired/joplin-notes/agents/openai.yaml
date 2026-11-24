@@ -1,0 +1,4 @@
+interface:
+  display_name: "Joplin Notes"
+  short_description: "两台 Mac 经统一入口安全读写 Mac mini 上的 Joplin 客户端"
+  default_prompt: "Use $joplin-notes to read or update this Joplin note through the shared Mac mini client."
