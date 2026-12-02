@@ -7,6 +7,11 @@ description: Safely synchronize a Git project and optional uncommitted working c
 
 Synchronize projects without assuming which Mac has the newest copy. Treat Git history as canonical and rsync as a guarded handoff mechanism for uncommitted work.
 
+## 环境说明（MB / macmini 共用）
+
+- **如果是 MB（MacBook）**：本机仓库根目录为 `/Users/jw/PycharmProjects/<project>`，对端通过 `ssh macmini` 访问 `/Users/jw/macmini/projects/<project>`。
+- **如果是 macmini**：本机仓库根目录为 `/Users/jw/macmini/projects/<project>`，对端通过 `ssh macbook` 访问 `/Users/jw/PycharmProjects/<project>`；`LLMSkills` 在两端均位于 `/Users/jw/PycharmProjects/LLMSkills`。两台机器共用本份 Skill。
+
 ## Start with an audit
 
 1. Resolve the local repository, peer SSH host, and peer repository path. Do not infer a destructive target from an unresolved variable.
